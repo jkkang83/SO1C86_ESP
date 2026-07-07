@@ -425,6 +425,66 @@ else if (cmd == "WN") {
     // 중요: 응답 없음
     return;
 }
+else if (cmd == "BW") {
+    // data[0] = 'B'
+    // data[1] = 'W'
+    // data[2] = slave
+    // data[3] = dataLenLow
+    // data[4] = dataLenHigh
+    // data[5...] = write data
+
+    if (len < 5) {
+        uint8_t ng = 0;
+        sendResponse(client, &ng, 1);
+        return;
+    }
+
+    uint8_t slave = data[2];
+    uint16_t dataLen = (uint16_t)data[3] | ((uint16_t)data[4] << 8);
+
+    if ((uint32_t)5 + dataLen > len) {
+        uint8_t ng = 0;
+        sendResponse(client, &ng, 1);
+        return;
+    }
+
+    Wire.beginTransmission(slave);
+
+    for (uint16_t i = 0; i < dataLen; i++) {
+        Wire.write(data[5 + i]);
+    }
+
+    uint8_t ok = (Wire.endTransmission() == 0) ? 1 : 0;
+    sendResponse(client, &ok, 1);
+}
+else if (cmd == "BR") {
+    // data[0] = 'B'
+    // data[1] = 'R'
+    // data[2] = slave
+    // data[3] = readLenLow
+    // data[4] = readLenHigh
+
+    if (len < 5) {
+        sendResponse(client, NULL, 0);
+        return;
+    }
+
+    uint8_t slave = data[2];
+    uint16_t readLen = (uint16_t)data[3] | ((uint16_t)data[4] << 8);
+
+    if (readLen > 512) readLen = 512;
+
+    uint8_t rBuf[512];
+    int i = 0;
+
+    Wire.requestFrom(slave, (int)readLen);
+
+    while (Wire.available() && i < readLen) {
+        rBuf[i++] = Wire.read();
+    }
+
+    sendResponse(client, rBuf, i);
+}
 }
 
 void setup() {
