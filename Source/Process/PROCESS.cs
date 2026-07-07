@@ -105,13 +105,14 @@ namespace FZ4P
         public int[] AFOISVerifyXPOSOIS = new int[2];
         public int[] AFOISVerifyYPOSOIS = new int[2];
 
-
+        public int[] AFFlucCode = new int[2];
+        public int[] OISXFlucCode = new int[2];
+        public int[] OISYFlucCode = new int[2];
 
         public int OISXCenter = 0;
         public int OISYCenter = 0;
         public int AFCenter = 2048;
-        double SlopeX = 0;
-        double SlopeY = 0;
+  
         public bool I2CMonitorStartFlag = false;
         bool isI2cMonitoring = false;
 
@@ -165,10 +166,10 @@ namespace FZ4P
             AddSequence();
 
             Rcp.RetryCnt = new RetryCount();
-            Rcp.RetryCnt.RetryOption.Add(new Retry { InspName = "All", Count = 0 });
+            Rcp.RetryCnt.RetryOption.Add(new Retry { InspName = "All", Count = 0});
           
             for (int i = 0; i < ItemList.Count; i++)
-                Rcp.RetryCnt.RetryOption.Add(new Retry { InspName = ItemList[i].Name, Count = 0 });
+                Rcp.RetryCnt.RetryOption.Add(new Retry { InspName = ItemList[i].Name, Count = 0, PostureUseFlag = true });
             if (File.Exists(STATIC.RetryCountDir))
             {
                 RetryCount compare = new RetryCount();
@@ -176,7 +177,8 @@ namespace FZ4P
                 for (int i = 0; i < compare.RetryOption.Count; i++)
                 {
                     int index = Rcp.RetryCnt.RetryOption.FindIndex(x => x.InspName == compare.RetryOption[i].InspName);
-                    if(index != -1) Rcp.RetryCnt.RetryOption[index].Count = compare.RetryOption[i].Count;
+                    if (index != -1) Rcp.RetryCnt.RetryOption[index].Count = compare.RetryOption[i].Count;
+                    if (index != -1) Rcp.RetryCnt.RetryOption[index].PostureUseFlag = compare.RetryOption[i].PostureUseFlag;
                 }
             }
 
@@ -1359,6 +1361,9 @@ namespace FZ4P
                     YHATPOSOIS = new int[2];
                     AFOISVerifyXPOSOIS = new int[2];
                     AFOISVerifyYPOSOIS = new int[2];
+                    AFFlucCode = new int[2];
+                    OISXFlucCode = new int[2];
+                    OISYFlucCode = new int[2];
                     ShowDataResultsInit(0);
                   
                 //    Dln.PowerOnOff(port, true);
@@ -1500,10 +1505,11 @@ namespace FZ4P
                     while (todoCnt < count)
                     {
                         string testItem = Condition.ToDoList[todoCnt];
-                        if(Model.MCType == "Posture_M")
+                        if(true/*Model.MCType == "Posture_M"*/)
                         {
-                            if (PostureInspIndex > 1 && (testItem == "AF HallCalibration" || testItem == "OIS HallCalibration" || testItem == "OIS FW Donwload" 
-                                || testItem == "AF OIS XTalk Calibration" || testItem == "OIS Linear/Crosstalk Calibration" || testItem == "OIS Decenter Calibration"))
+                            int Itemindex = Rcp.RetryCnt.RetryOption.FindIndex(x => x.InspName == testItem);
+
+                            if (PostureInspIndex > 1 && !Rcp.RetryCnt.RetryOption[Itemindex].PostureUseFlag)
                             { todoCnt++; continue; }
 
                         }
@@ -2216,7 +2222,9 @@ namespace FZ4P
 
         public void Process_CalcCodeTest(int port, string name, int InspCnt)
         {
-          
+
+            int afMaxDiff = int.MinValue;
+            int AFMaxDiffPos = 99999;
             int ch = port * 2;
 
             for (int j = ch; j < ch + ChannelCnt; j++)
@@ -2400,6 +2408,14 @@ namespace FZ4P
                                         if (i == 0)
                                             AddLog(j, string.Format("Code AF\tStroke AF\tTx\tTy\tTz"));
                                         AddLog(j, string.Format("{0}\t{1:0.000}\t{2:0.000}\t{3:0.000}\t{4:0.000}", Cal.CodeZ[i], Cal.StrokeZ[i], Cal.TiltX[i], Cal.TiltY[i], Cal.TiltZ[i]));
+
+                                        if (afMaxDiff < Math.Abs(Cal.HallZ[i] - Cal.CodeZ[i]))
+                                        {
+                                            AFMaxDiffPos = Cal.CodeZ[i];
+                                            afMaxDiff = Math.Abs(Cal.HallZ[i] - Cal.CodeZ[i]);
+                                        }
+
+
                                     }
                                     break;
                                 case "OIS X Scan":
@@ -2497,6 +2513,10 @@ namespace FZ4P
                             PassFails[j].Results[(int)SpecItem.AF_DynamicTilt_Regional].Val = Cal.CalAFDynamicTilt(Cal.CodeZ, Cal.StrokeZ, Cal.TiltX, Cal.TiltY, 
                                 Condition.DynamicTiltRange, Condition.DynamincTiltRefCode, Condition.iAFDrvCodeMin, Condition.iAFDrvCodeMax);
 
+
+                            PassFails[j].Results[(int)SpecItem.AF_Error_Code_Max].Val = afMaxDiff;
+                            PassFails[j].Results[(int)SpecItem.AF_Error_Code_Max_Position].Val = AFMaxDiffPos;
+
                             ShowDataResults(j, (int)SpecItem.AF_Ratedstroke, (int)SpecItem.AF_Ratedstroke, InspType.Normal, new double[] { });
                             ShowDataResults(j, (int)SpecItem.AF_Backwardstroke, (int)SpecItem.AF_Backwardstroke, InspType.OnlyMax, new double[] { });
                             ShowDataResults(j, (int)SpecItem.AF_Forwardstroke, (int)SpecItem.AF_Forwardstroke, InspType.OnlyMin, new double[] { });
@@ -2505,6 +2525,8 @@ namespace FZ4P
                             ShowDataResults(j, (int)SpecItem.AF_Current, (int)SpecItem.AF_Current, InspType.MintoMax, MtoM);
                             ShowDataResults(j, (int)SpecItem.AF_Tilt, (int)SpecItem.AF_Tilt, InspType.Normal, new double[] { });
                             ShowDataResults(j, (int)SpecItem.AF_DynamicTilt_Regional, (int)SpecItem.AF_DynamicTilt_Regional, InspType.Normal, new double[] { });
+                            ShowDataResults(j, (int)SpecItem.AF_Error_Code_Max, (int)SpecItem.AF_Error_Code_Max, InspType.OnlyMax, new double[] { });
+                            ShowDataResults(j, (int)SpecItem.AF_Error_Code_Max_Position, (int)SpecItem.AF_Error_Code_Max_Position, InspType.Normal, new double[] { });
                             AFCurrentMinMax = MtoM.ToArray();
 
                         }
@@ -2528,24 +2550,13 @@ namespace FZ4P
 
                             PassFails[j].Results[(int)SpecItem.xDynamicTilt].Val = Cal.CalTiltOIS(Cal.CodeX, Cal.StrokeX, Cal.TiltX, Cal.TiltY, Condition.XLinMinRange, Condition.XLinMaxRange, Condition.XLinMinStep,
                                Condition.XLinMaxStep, Condition.XLinMinStroke, Condition.XLinMaxStroke, Condition.XLinMode, Condition.iXDrvCodeMin, Condition.iXDrvCodeMax);
-                            //          PassFails[j].Results[(int)SpecItem.OISX_MaxCurrent].Val = MtoM[0]; //Cal.CalMaxCurrent(Cal.CodeX, Cal.StrokeX, Condition.iXCodeRange, Condition.iXStrokeRange);
-                            //     PassFails[j].Results[(int)SpecItem.OISX_MinCurrent].Val = MtoM[1];
-                            // PassFails[j].Results[(int)SpecItem.OISX_CenteringCurrent].Val = Cal.CalCenterCurrent(Cal.CodeX, Cal.StrokeX, Condition.iXCodeRange, Condition.iXCodeRange);
-
-                            //    double[] xtalkRes = Cal.CalCrosstalk(Cal.CodeX, Cal.StrokeX, Cal.StrokeY, Condition.iXCodeRange, Condition.iXStrokeRange, OISCenter);
-
-                            // PassFails[j].Results[(int)SpecItem.OISX_CrosstalkY].Val = xtalkRes[0];
-                            //  PassFails[j].Results[(int)SpecItem.OISX_CrosstalkY_dB].Val = xtalkRes[1];
-                            //   PassFails[j].Results[(int)SpecItem.OISX_CrosstalkY_P2P].Val = xtalkRes[2];
-                            //  PassFails[j].Results[(int)SpecItem.OISX_CrosstalkYP2P_dB].Val = xtalkRes[3];
-                            //PassFails[j].Results[(int)SpecItem.OISX_CrosstalkZ].Val = Cal.CalCrosstalk(Cal.CodeX, Cal.StrokeZ, Condition.iXCodeRange, Condition.iXCodeRange);
-                            //PassFails[j].Results[(int)SpecItem.OISX_CrosstalkR].Val = Cal.CalCrosstalkR(Cal.CodeX, Cal.StrokeY, Cal.StrokeZ, Condition.iXCodeRange, Condition.iXCodeRange);
-                            // PassFails[j].Results[(int)SpecItem.OISX_Rolling].Val = Cal.CalRolling(Cal.CodeX, Cal.StrokeX, Condition.iXCodeRange, Condition.iXStrokeRange, OISCenter);
-
-
-                            SlopeX = Cal.CalSlopeForOISShift(Cal.CodeX, Cal.StrokeX);
+                    
+                        
                             (XHATPOSAF[0], XHATPOSAF[1], XHATPOSOIS[0], XHATPOSOIS[1]) = Cal.GetCodeByStroke(Cal.CodeX, Cal.StrokeX, Condition.iXDrvCodeMin, Condition.iXDrvCodeMax, Condition.AFHATStroke, Condition.OISHATStroke);
                             (AFOISVerifyXPOSOIS[0], AFOISVerifyXPOSOIS[1]) = Cal.GetCodeByStroke(Cal.CodeX, Cal.StrokeX, Condition.iXDrvCodeMin, Condition.iXDrvCodeMax, Condition.Verify_AFOIS_Xtalk_Stroke);
+                            (OISXFlucCode[0], OISXFlucCode[1]) = Cal.GetCodeByStroke(Cal.CodeX, Cal.StrokeX, Condition.iXDrvCodeMin, Condition.iXDrvCodeMax, Condition.XFluctuationFindStroke);
+
+
                             PassFails[j].Results[(int)SpecItem.x_HallDecenter].Val = (Math.Abs(forword) - Math.Abs(backword)) / 2.0;
 
                             ShowDataResults(j, (int)SpecItem.OISX_Ratedstroke, (int)SpecItem.OISX_Ratedstroke, InspType.Normal, new double[] { });
@@ -2584,9 +2595,12 @@ namespace FZ4P
 
 
                           
-                            SlopeY = Cal.CalSlopeForOISShift(Cal.CodeY, Cal.StrokeY);
+                        
                             (YHATPOSAF[0], YHATPOSAF[1], YHATPOSOIS[0], YHATPOSOIS[1]) = Cal.GetCodeByStroke(Cal.CodeY, Cal.StrokeY, Condition.iYDrvCodeMin, Condition.iYDrvCodeMax, Condition.AFHATStroke, Condition.OISHATStroke);
                             (AFOISVerifyYPOSOIS[0], AFOISVerifyYPOSOIS[1]) = Cal.GetCodeByStroke(Cal.CodeY, Cal.StrokeY, Condition.iYDrvCodeMin, Condition.iYDrvCodeMax, Condition.Verify_AFOIS_Xtalk_Stroke);
+
+                            (OISYFlucCode[0], OISYFlucCode[1]) = Cal.GetCodeByStroke(Cal.CodeY, Cal.StrokeY, Condition.iYDrvCodeMin, Condition.iYDrvCodeMax, Condition.YFluctuationFindStroke);
+
                             PassFails[j].Results[(int)SpecItem.y_HallDecenter].Val = (Math.Abs(forword) - Math.Abs(backword)) / 2.0;
                             ShowDataResults(j, (int)SpecItem.OISY_Ratedstroke, (int)SpecItem.OISY_Ratedstroke, InspType.Normal, new double[] { });
                             ShowDataResults(j, (int)SpecItem.OISY_Backwardstroke, (int)SpecItem.OISY_Backwardstroke, InspType.OnlyMax, new double[] { });

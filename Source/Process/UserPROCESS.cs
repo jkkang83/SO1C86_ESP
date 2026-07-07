@@ -85,7 +85,7 @@ namespace FZ4P
             ItemList.Add(new ActItems() { Name = "OIS X Fluctuation", Func = OISXFluctuation, IsMulti = true });
             ItemList.Add(new ActItems() { Name = "OIS Y Fluctuation", Func = OISYFluctuation, IsMulti = true });
             ItemList.Add(new ActItems() { Name = "Verify AF_OIS Xtalk", Func = AF_OIS_Xtalk_Verify, IsMulti = true });
-            
+            ItemList.Add(new ActItems() { Name = "AF INF Hysteresis check", Func = AFInfHysCheck, IsMulti = true });
         }
 
         #region AddSeq
@@ -888,9 +888,12 @@ namespace FZ4P
                 AddLog(ch, $"afpos:{DrvIC.ReadAFHall(ch)}, YErrorMax:{MaxErrY}");
 
                 MaxPtoPOnCodeX = Math.Abs(HallMaxX - HallMinX);
-                MaxErrorOnCodeX = Math.Abs(MaxErrX - MinErrX);
+                MaxErrorOnCodeX = Math.Max(Math.Abs(MaxErrX), Math.Abs(MinErrX));
+
+             //   MaxErrorOnCodeX = Math.Abs(MaxErrX - MinErrX);
                 MaxPtoPOnCodeY = Math.Abs(HallMaxY - HallMinY);
-                MaxErrorOnCodeY = Math.Abs(MaxErrY - MinErrY);
+                MaxErrorOnCodeY = Math.Max(Math.Abs(MaxErrY), Math.Abs(MinErrY));
+             //   MaxErrorOnCodeY = Math.Abs(MaxErrY - MinErrY);
 
                 if (MaxPtoPOnCodeX > MaxPtoPX)
                     MaxPtoPX = MaxPtoPOnCodeX;
@@ -979,9 +982,12 @@ namespace FZ4P
                 AddLog(ch, $"afpos:{DrvIC.ReadAFHall(ch)}, YErrorMax:{MaxErrY}");
 
                 MaxPtoPOnCodeX = Math.Abs(HallMaxX - HallMinX);
-                MaxErrorOnCodeX = Math.Abs(MaxErrX - MinErrX);
+                MaxErrorOnCodeX = Math.Max(Math.Abs(MaxErrX), Math.Abs(MinErrX));
+
+                //   MaxErrorOnCodeX = Math.Abs(MaxErrX - MinErrX);
                 MaxPtoPOnCodeY = Math.Abs(HallMaxY - HallMinY);
-                MaxErrorOnCodeY = Math.Abs(MaxErrY - MinErrY);
+                MaxErrorOnCodeY = Math.Max(Math.Abs(MaxErrY), Math.Abs(MinErrY));
+                //   MaxErrorOnCodeY = Math.Abs(MaxErrY - MinErrY);
                 if (MaxPtoPOnCodeX > MaxPtoPX)
                     MaxPtoPX = MaxPtoPOnCodeX;
                 if (MaxErrorOnCodeX > MaxErrorX)
@@ -1863,6 +1869,9 @@ namespace FZ4P
             DrvIC.AFMove(ch, DrvIC.AF_MIN_CODE + 20); Wait(20);
             DrvIC.AFMove(ch, DrvIC.AF_MIN_CODE + 10); Wait(20);
             DrvIC.AFMove(ch, DrvIC.AF_MIN_CODE); Wait(150);
+
+            AddLog(ch, $"Inf Read hall : {DrvIC.ReadAFHall(ch)}");
+
             res = Measure().SaveImage(m__G, 0, m__G.m_RootDirectory + "\\Result\\RawData\\ImgAna\\Epa_" + (imgIndex++).ToString());
             int refPos = btm_position = (int)res.cz[0];
             tmp_position = 0;
@@ -1898,6 +1907,7 @@ namespace FZ4P
             DrvIC.AFMove(ch, DrvIC.AF_MAX_CODE - 20); Wait(20);
             DrvIC.AFMove(ch, DrvIC.AF_MAX_CODE - 10); Wait(20);
             DrvIC.AFMove(ch, DrvIC.AF_MAX_CODE); Wait(150);
+            AddLog(ch, $"Mac Read hall : {DrvIC.ReadAFHall(ch)}");
             res = Measure().SaveImage(m__G, 0, m__G.m_RootDirectory + "\\Result\\RawData\\ImgAna\\Epa_" + (imgIndex++).ToString());
             top_position = (int)res.cz[0];
             tmp_position = 0;
@@ -4569,7 +4579,7 @@ namespace FZ4P
 
         void OISXFluctuation(int ch, string testItem, int inspCnt)
         {
-            double d = OISFluctuation(ch, 0, Condition.XFluctuationMinCode, Condition.XFluctuationMaxCode, Condition.XFluctuationStepCode, Condition.XFluctuationAFPos,
+            double d = OISFluctuation(ch, 0, Condition.XFluctuationStepCode, Condition.XFluctuationAFPos,
                 Condition.XFluctuationDelay, Condition.XFluctuationCount, inspCnt);
 
             PassFails[ch].Results[(int)SpecItem.Xfluctuation].Val = d;
@@ -4578,26 +4588,26 @@ namespace FZ4P
 
         void OISYFluctuation(int ch, string testItem, int inspCnt)
         {
-            double d = OISFluctuation(ch, 1, Condition.YFluctuationMinCode, Condition.YFluctuationMaxCode, Condition.YFluctuationStepCode, Condition.YFluctuationAFPos,
+            double d = OISFluctuation(ch, 1, Condition.YFluctuationStepCode, Condition.YFluctuationAFPos,
                 Condition.YFluctuationDelay, Condition.YFluctuationCount, inspCnt);
 
             PassFails[ch].Results[(int)SpecItem.Yfluctuation].Val = d;
             ShowDataResults(ch, (int)SpecItem.Yfluctuation, (int)SpecItem.Yfluctuation, InspType.Normal, new double[] { });
         }
 
-        double OISFluctuation(int ch, int axis, int MinCode, int MaxCode, int Step, int AFPos, int Delay, int count, int inspCnt)
+        double OISFluctuation(int ch, int axis, int Step, int AFPos, int Delay, int count, int inspCnt)
         {
-
+            
             bool status = DrvIC.OIS_StausCheck(ch, 0x01, 0x02);
             if (!status)
             {
-              
                 return 99999;
             }
 
             string AxisName = axis == 0 ? "X" : "Y";
 
-
+            int start = axis == 0 ? OISXFlucCode[1] : OISYFlucCode[1];
+            int end = axis == 0 ? OISXFlucCode[0] : OISYFlucCode[0];
             LEDs_All_On(0, true);
             DrvIC.AFOnOff(ch, true);
             DrvIC.AFMove(ch, AFPos);
@@ -4619,7 +4629,7 @@ namespace FZ4P
             List<double> Max = new List<double>();
             List<double> P2P = new List<double>();
 
-            for (int i = MinCode; i <= MaxCode; i += Step)
+            for (int i = start; i <= end; i += Step)
             {
                 double MinVal = double.MaxValue;
                 double MaxVal = double.MinValue;
@@ -4666,6 +4676,97 @@ namespace FZ4P
 
             LEDs_All_On(0, false);
             return P2P.Max();
+        }
+
+        void AFInfHysCheck(int ch, string testItem, int inspCnt)
+        {
+            FindResult res = new FindResult();
+            List<double> AFStroke = new List<double>();
+            List<int> AFHall = new List<int>();
+            List<int> MovePos = new List<int>();
+            int start = Condition.AFInf_Hys_StartCode;
+            int end = Condition.AFInf_Hys_EndCode;
+            int step = Condition.AFInf_Hys_Step;
+
+
+            int currCode = start;
+            do
+            {
+                MovePos.Add(currCode);
+                currCode += step;
+            } while (currCode < end);
+            MovePos.Add(end);
+            MovePos.Add(end);
+            currCode -= step;
+            do
+            {
+                MovePos.Add(currCode);
+                currCode -= step;
+            } while (currCode > start);
+            MovePos.Add(start);
+
+
+            LEDs_All_On(0, true);
+            DrvIC.AFOnOff(ch, false);
+            DrvIC.OISMove(ch, OISXCenter, OISYCenter);
+            Wait(200);
+           
+            Dln.WriteByte(ch, DrvIC.AF_Addr, 0xAE, 1, 0x3B);
+            byte backdata = Dln.ReadByte(ch, DrvIC.AF_Addr, 0x0B, 1);
+            Dln.WriteByte(ch, DrvIC.AF_Addr, 0x1A, 1, 0x00);
+            if (Condition.AFInf_Hys_EPAOn_Off == 0) Dln.WriteByte(ch, DrvIC.AF_Addr, 0x0B, 1, (byte)(backdata & 0x7F));
+            Dln.WriteByte(ch, DrvIC.AF_Addr, 0xA6, 1, 0x7B);
+            DrvIC.AFOnOff(ch, true);
+            Wait(100);
+            DrvIC.AFMoveOL(ch, 0);
+            Wait(Condition.AFInf_Hys_InitDelay);
+
+            DrvIC.AFOnOff(ch, false);
+            Wait(5);
+            Dln.WriteByte(ch, DrvIC.AF_Addr, 0xA6, 1, 0x00);
+            Dln.WriteByte(ch, DrvIC.AF_Addr, 0xAE, 1, 0x00);
+            DrvIC.AFOnOff(ch, true);
+            AddLog(ch, $"Target\tStroke\tReadHall");
+            string s = string.Empty;
+            for (int i = 0; i < MovePos.Count; i++)
+            {
+                DrvIC.AFMove(ch, MovePos[i]);
+                Wait(Condition.AFInf_Hys_StepDelay);
+                AFHall.Add(DrvIC.ReadAFHall(ch));
+                res = Measure();
+                AFStroke.Add(res.cz[0]);
+                s += $"{MovePos[i]}\t{AFStroke[i].ToString("F3")}\t{AFHall[i]}\r\n";
+            }
+            AddLog(ch, s);
+
+            int half = AFStroke.Count / 2;
+            var fwd = AFStroke.GetRange(0, half);
+            var bwd = AFStroke.GetRange(half, AFStroke.Count - half);
+
+            bwd.Reverse();
+            double maxhys = double.MinValue;
+            for (int i = 0; i < fwd.Count; i++)
+            {
+                double a = Math.Abs(fwd[i] - bwd[i]);
+                if (a > maxhys)
+                    maxhys = a;
+            }
+
+            if (Condition.AFInf_Hys_EPAOn_Off == 0)
+            {
+                DrvIC.AFOnOff(ch, false);
+                Dln.WriteByte(ch, DrvIC.AF_Addr, 0xAE, 1, 0x3B);
+                Dln.WriteByte(ch, DrvIC.AF_Addr, 0x0B, 1, backdata);
+                Dln.WriteByte(ch, DrvIC.AF_Addr, 0xAE, 1, 0x00);
+            }
+
+            AddLog(ch, $"Max Hystetesis = {maxhys.ToString("F3")}");
+
+            PassFails[ch].Results[(int)SpecItem.AFInfHys].Val = maxhys;
+            ShowDataResults(ch, (int)SpecItem.AFInfHys, (int)SpecItem.AFInfHys, InspType.OnlyMax, new double[] { });
+
+            LEDs_All_On(0, false);
+
         }
 
         #endregion

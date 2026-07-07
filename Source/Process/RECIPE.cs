@@ -499,15 +499,17 @@ namespace FZ4P
         [Condition("AF Fluctuation", "Count", "AF Fluctuation", "", "dec")] public int AFFluctuationCount { get; set; } = 100;
 
 
-        [Condition("OIS X Fluctuation", "Min Code", "OIS X Fluctuation", "", "code")] public int XFluctuationMinCode { get; set; } = -2048;
-        [Condition("OIS X Fluctuation", "Max Code", "OIS X Fluctuation", "", "code")] public int XFluctuationMaxCode { get; set; } = 2048;
+        //[Condition("OIS X Fluctuation", "Min Code", "OIS X Fluctuation", "", "code")] public int XFluctuationMinCode { get; set; } = -2048;
+        //[Condition("OIS X Fluctuation", "Max Code", "OIS X Fluctuation", "", "code")] public int XFluctuationMaxCode { get; set; } = 2048;
+        [Condition("OIS X Fluctuation", "Stroke", "OIS X Fluctuation", "", "um")] public double XFluctuationFindStroke { get; set; } = 300;
         [Condition("OIS X Fluctuation", "Step Code", "OIS X Fluctuation", "", "code")] public int XFluctuationStepCode { get; set; } = 100;
         [Condition("OIS X Fluctuation", "Delay", "OIS X Fluctuation", "", "ms")] public int XFluctuationDelay { get; set; } = 100;
         [Condition("OIS X Fluctuation", "Count", "OIS X Fluctuation", "", "dec")] public int XFluctuationCount { get; set; } = 100;
         [Condition("OIS X Fluctuation", "AF Position", "OIS X Fluctuation", "", "code")] public int XFluctuationAFPos { get; set; } = 2048;
 
-        [Condition("OIS Y Fluctuation", "Min Code", "OIS Y Fluctuation", "", "code")] public int YFluctuationMinCode { get; set; } = -2048;
-        [Condition("OIS Y Fluctuation", "Max Code", "OIS Y Fluctuation", "", "code")] public int YFluctuationMaxCode { get; set; } = 2048;
+        //[Condition("OIS Y Fluctuation", "Min Code", "OIS Y Fluctuation", "", "code")] public int YFluctuationMinCode { get; set; } = -2048;
+        //[Condition("OIS Y Fluctuation", "Max Code", "OIS Y Fluctuation", "", "code")] public int YFluctuationMaxCode { get; set; } = 2048;
+        [Condition("OIS Y Fluctuation", "Stroke", "OIS Y Fluctuation", "", "um")] public double YFluctuationFindStroke { get; set; } = 300;
         [Condition("OIS Y Fluctuation", "Step Code", "OIS Y Fluctuation", "", "code")] public int YFluctuationStepCode { get; set; } = 100;
         [Condition("OIS Y Fluctuation", "Delay", "OIS Y Fluctuation", "", "ms")] public int YFluctuationDelay { get; set; } = 100;
         [Condition("OIS Y Fluctuation", "Count", "OIS Y Fluctuation", "", "dec")] public int YFluctuationCount { get; set; } = 100;
@@ -516,6 +518,13 @@ namespace FZ4P
         [Condition("Verify AF_OIS Xtalk", "INF Code", "Verify AF_OIS Xtalk", "", "code")] public int Verify_AFOIS_Xtalk_inf { get; set; } = 425;
         [Condition("Verify AF_OIS Xtalk", "MAC Code", "Verify AF_OIS Xtalk", "", "code")] public int Verify_AFOIS_Xtalk_mac { get; set; } = 3648;
         [Condition("Verify AF_OIS Xtalk", "Stroke", "Verify AF_OIS Xtalk", "", "um")] public int Verify_AFOIS_Xtalk_Stroke { get; set; } = 160;
+
+        [Condition("AF INF Hysteresis check", "Initial Delay", "AF INF Hysteresis check", "", "ms")] public int AFInf_Hys_InitDelay { get; set; } = 100;
+        [Condition("AF INF Hysteresis check", "Step Delay", "AF INF Hysteresis check", "", "ms")] public int AFInf_Hys_StepDelay { get; set; } = 100;
+        [Condition("AF INF Hysteresis check", "Start Code", "AF INF Hysteresis check", "", "code")] public int AFInf_Hys_StartCode { get; set; } = 0;
+        [Condition("AF INF Hysteresis check", "End Code", "AF INF Hysteresis check", "", "code")] public int AFInf_Hys_EndCode { get; set; } = 4095;
+        [Condition("AF INF Hysteresis check", "Step", "AF INF Hysteresis check", "", "code")] public int AFInf_Hys_Step { get; set; } = 100;
+        [Condition("AF INF Hysteresis check", "EPA On/Off", "AF INF Hysteresis check", "", "1:On/0:Off")] public int AFInf_Hys_EPAOn_Off { get; set; } = 0;
 
         [Condition("I2C", "I2C Clock", "", "", "KHz")] public int iI2Cclock { get; set; } = 400;
 
@@ -539,6 +548,7 @@ namespace FZ4P
     {
         public string InspName { get; set; }
         public int Count { get; set; }
+        public bool PostureUseFlag { get; set; } = true;
     }
 
     public enum InspType
@@ -579,6 +589,8 @@ namespace FZ4P
         [Spec("AF> Current", "mA", InspType.MintoMax, "AF Scan")] AF_Current,
         [Spec("AF> Tilt", "min", InspType.Normal, "AF Scan")] AF_Tilt,
         [Spec("AF> DynamicTilt(Regional)", "min", InspType.Normal, "AF Scan")] AF_DynamicTilt_Regional,
+        [Spec("AF> Error Code Max", "code", InspType.OnlyMax, "AF Scan")] AF_Error_Code_Max,
+        [Spec("AF> Error Code Max Position", "code", InspType.Normal, "AF Scan")] AF_Error_Code_Max_Position,
         [Spec("AF> Hall Shift Verify", "OK/NG", InspType.OKNG, "X/Y Drift Test")] HallShiftVerify,
      
 
@@ -653,7 +665,7 @@ namespace FZ4P
         [Spec("AF Fluctuation", "um", InspType.Normal, "AF Fluctuation")] AFfluctuation,
         [Spec("OIS X Fluctuation", "um", InspType.Normal, "OIS X Fluctuation")] Xfluctuation,
         [Spec("OIS Y Fluctuation", "um", InspType.Normal, "OIS Y Fluctuation")] Yfluctuation,
-
+        [Spec("AF INF Hysteresis", "um", InspType.OnlyMax, "AF INF Hysteresis check")] AFInfHys,
 
         [Spec("AF> Stabilize Time 1", "ms", InspType.OnlyMax, "AF Settling")] AF_SettillingTime1,
         [Spec("AF> Stabilize Time 2", "ms", InspType.OnlyMax, "AF Settling")] AF_SettillingTime2,
@@ -705,8 +717,6 @@ namespace FZ4P
         [Spec("AF> Stabilize Time 48", "ms", InspType.OnlyMax, "AF Settling")] AF_SettillingTime48,
         [Spec("AF> Stabilize Time 49", "ms", InspType.OnlyMax, "AF Settling")] AF_SettillingTime49,
         [Spec("AF> Stabilize Time 50", "ms", InspType.OnlyMax, "AF Settling")] AF_SettillingTime50,
-      
-
 
         [Spec("AF PID Verify", "any", InspType.Normal, "AF PID Verify")] AFPIDVerifyRes,
       //  [Spec("USER> OIS PID Verify", "any", InspType.Normal, "OIS PID Verify")] OISPIDVerifyRes,

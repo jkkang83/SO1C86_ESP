@@ -747,14 +747,17 @@ namespace FZ4P
             RetryGrid.Columns[0].Name = "Test Item";
             RetryGrid.Columns[1].Name = "Count";
 
-
+            DataGridViewCheckBoxColumn chkCol = new DataGridViewCheckBoxColumn();
+            chkCol.ValueType = typeof(bool);
+            chkCol.HeaderText = "Posture Use";
+            RetryGrid.Columns.Add(chkCol);
 
             RetryGrid.Columns[0].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleLeft;
             RetryGrid.Columns[1].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
-
+            RetryGrid.Columns[2].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
             RetryGrid.Columns[0].Width = 150;
             RetryGrid.Columns[1].Width = 50;
-
+            RetryGrid.Columns[2].Width = 80;
 
             // Row 
 
@@ -762,7 +765,10 @@ namespace FZ4P
 
             for (int i = 0; i < Rcp.RetryCnt.RetryOption.Count; i++)
             {
-                RetryGrid.Rows.Add(Rcp.RetryCnt.RetryOption[i].InspName, Rcp.RetryCnt.RetryOption[i].Count);
+                if (i == 0)
+                    RetryGrid.Rows.Add(Rcp.RetryCnt.RetryOption[i].InspName, Rcp.RetryCnt.RetryOption[i].Count, false);
+                else
+                    RetryGrid.Rows.Add(Rcp.RetryCnt.RetryOption[i].InspName, Rcp.RetryCnt.RetryOption[i].Count, Rcp.RetryCnt.RetryOption[i].PostureUseFlag);
                 RetryGrid[0, i].Style.BackColor = Color.White;
 
             }
@@ -770,8 +776,16 @@ namespace FZ4P
 
             RetryGrid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             RetryGrid.ColumnHeadersHeight = 22;
+            RetryGrid[2, 0].ReadOnly = true;
+            for (int row = 0; row < RetryGrid.Rows.Count; row++)
+            {
 
-        
+                if (Convert.ToBoolean(RetryGrid[2, row].Value))
+                    RetryGrid[0, row].Style.BackColor = Color.White;
+                else RetryGrid[0, row].Style.BackColor = Color.OrangeRed;
+
+            }
+
         }
         public void UpdateUI()
         {
@@ -1863,7 +1877,11 @@ namespace FZ4P
             {
                 int index = Rcp.RetryCnt.RetryOption.FindIndex(x => x.InspName == RetryGrid[0, i].Value.ToString());
                 if(index != -1)
+                {
                     Rcp.RetryCnt.RetryOption[index].Count = Convert.ToInt32(RetryGrid[1, i].Value);
+                    Rcp.RetryCnt.RetryOption[index].PostureUseFlag = Convert.ToBoolean(RetryGrid[2, i].Value);
+                }
+                   
             }
             DataIO.SerializeToXMLFile(Rcp.RetryCnt, STATIC.RetryCountDir);
         }
@@ -1944,6 +1962,23 @@ namespace FZ4P
         {
             if (SettleDataGrid.IsCurrentCellDirty)
                 SettleDataGrid.CommitEdit(DataGridViewDataErrorContexts.Commit);
+        }
+
+        private void RetryGrid_CellValueChanged(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex >= 1 && e.ColumnIndex == 2)
+            {
+                DataGridViewCell cell = RetryGrid.Rows[e.RowIndex].Cells[e.ColumnIndex];
+                if (Convert.ToBoolean(cell.Value))
+                    RetryGrid[0, e.RowIndex].Style.BackColor = Color.White;
+                else RetryGrid[0, e.RowIndex].Style.BackColor = Color.OrangeRed;
+            }
+        }
+
+        private void RetryGrid_CurrentCellDirtyStateChanged(object sender, EventArgs e)
+        {
+            if (RetryGrid.IsCurrentCellDirty)
+                RetryGrid.CommitEdit(DataGridViewDataErrorContexts.Commit);
         }
     }
 }

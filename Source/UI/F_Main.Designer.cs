@@ -493,9 +493,9 @@ namespace FZ4P
             this.button2.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
             this.button2.Font = new System.Drawing.Font("Calibri", 12F, System.Drawing.FontStyle.Bold);
             this.button2.ForeColor = System.Drawing.Color.WhiteSmoke;
-            this.button2.Location = new System.Drawing.Point(1414, 577);
+            this.button2.Location = new System.Drawing.Point(1551, 578);
             this.button2.Name = "button2";
-            this.button2.Size = new System.Drawing.Size(131, 28);
+            this.button2.Size = new System.Drawing.Size(131, 67);
             this.button2.TabIndex = 245;
             this.button2.Text = "Save";
             this.button2.UseVisualStyleBackColor = true;
@@ -525,6 +525,8 @@ namespace FZ4P
             this.RetryGrid.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
             this.RetryGrid.Size = new System.Drawing.Size(299, 385);
             this.RetryGrid.TabIndex = 244;
+            this.RetryGrid.CellValueChanged += new System.Windows.Forms.DataGridViewCellEventHandler(this.RetryGrid_CellValueChanged);
+            this.RetryGrid.CurrentCellDirtyStateChanged += new System.EventHandler(this.RetryGrid_CurrentCellDirtyStateChanged);
             // 
             // SetOISBaseCalUpdate
             // 
@@ -534,7 +536,7 @@ namespace FZ4P
             this.SetOISBaseCalUpdate.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
             this.SetOISBaseCalUpdate.Font = new System.Drawing.Font("Calibri", 16F, System.Drawing.FontStyle.Bold);
             this.SetOISBaseCalUpdate.ForeColor = System.Drawing.Color.White;
-            this.SetOISBaseCalUpdate.Location = new System.Drawing.Point(1557, 860);
+            this.SetOISBaseCalUpdate.Location = new System.Drawing.Point(1557, 879);
             this.SetOISBaseCalUpdate.Name = "SetOISBaseCalUpdate";
             this.SetOISBaseCalUpdate.Size = new System.Drawing.Size(337, 43);
             this.SetOISBaseCalUpdate.TabIndex = 241;
@@ -548,7 +550,7 @@ namespace FZ4P
             this.OISBaseCalSetPath.BorderStyle = System.Windows.Forms.BorderStyle.None;
             this.OISBaseCalSetPath.Font = new System.Drawing.Font("맑은 고딕", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(129)));
             this.OISBaseCalSetPath.ForeColor = System.Drawing.SystemColors.InactiveCaptionText;
-            this.OISBaseCalSetPath.Location = new System.Drawing.Point(1557, 909);
+            this.OISBaseCalSetPath.Location = new System.Drawing.Point(1557, 928);
             this.OISBaseCalSetPath.Name = "OISBaseCalSetPath";
             this.OISBaseCalSetPath.ReadOnly = true;
             this.OISBaseCalSetPath.Size = new System.Drawing.Size(334, 65);
@@ -563,7 +565,7 @@ namespace FZ4P
             this.SetOISFWUpdate.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
             this.SetOISFWUpdate.Font = new System.Drawing.Font("Calibri", 16F, System.Drawing.FontStyle.Bold);
             this.SetOISFWUpdate.ForeColor = System.Drawing.Color.White;
-            this.SetOISFWUpdate.Location = new System.Drawing.Point(1557, 746);
+            this.SetOISFWUpdate.Location = new System.Drawing.Point(1557, 765);
             this.SetOISFWUpdate.Name = "SetOISFWUpdate";
             this.SetOISFWUpdate.Size = new System.Drawing.Size(337, 43);
             this.SetOISFWUpdate.TabIndex = 239;
@@ -577,7 +579,7 @@ namespace FZ4P
             this.OISFWSetPath.BorderStyle = System.Windows.Forms.BorderStyle.None;
             this.OISFWSetPath.Font = new System.Drawing.Font("맑은 고딕", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(129)));
             this.OISFWSetPath.ForeColor = System.Drawing.SystemColors.InactiveCaptionText;
-            this.OISFWSetPath.Location = new System.Drawing.Point(1557, 795);
+            this.OISFWSetPath.Location = new System.Drawing.Point(1557, 814);
             this.OISFWSetPath.Name = "OISFWSetPath";
             this.OISFWSetPath.ReadOnly = true;
             this.OISFWSetPath.Size = new System.Drawing.Size(334, 59);
@@ -592,7 +594,7 @@ namespace FZ4P
             this.SetAFPIDUpdate.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
             this.SetAFPIDUpdate.Font = new System.Drawing.Font("Calibri", 16F, System.Drawing.FontStyle.Bold);
             this.SetAFPIDUpdate.ForeColor = System.Drawing.Color.White;
-            this.SetAFPIDUpdate.Location = new System.Drawing.Point(1558, 632);
+            this.SetAFPIDUpdate.Location = new System.Drawing.Point(1558, 651);
             this.SetAFPIDUpdate.Name = "SetAFPIDUpdate";
             this.SetAFPIDUpdate.Size = new System.Drawing.Size(337, 43);
             this.SetAFPIDUpdate.TabIndex = 237;
@@ -606,7 +608,7 @@ namespace FZ4P
             this.AFPidSetPath.BorderStyle = System.Windows.Forms.BorderStyle.None;
             this.AFPidSetPath.Font = new System.Drawing.Font("맑은 고딕", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(129)));
             this.AFPidSetPath.ForeColor = System.Drawing.SystemColors.InactiveCaptionText;
-            this.AFPidSetPath.Location = new System.Drawing.Point(1558, 681);
+            this.AFPidSetPath.Location = new System.Drawing.Point(1558, 700);
             this.AFPidSetPath.Name = "AFPidSetPath";
             this.AFPidSetPath.ReadOnly = true;
             this.AFPidSetPath.Size = new System.Drawing.Size(334, 59);
@@ -647,10 +649,10 @@ namespace FZ4P
             this.textBox2.Location = new System.Drawing.Point(1246, 578);
             this.textBox2.Name = "textBox2";
             this.textBox2.ReadOnly = true;
-            this.textBox2.Size = new System.Drawing.Size(162, 26);
+            this.textBox2.Size = new System.Drawing.Size(299, 26);
             this.textBox2.TabIndex = 89;
             this.textBox2.TabStop = false;
-            this.textBox2.Text = "Retry Count";
+            this.textBox2.Text = "Retry Count & Posture Option";
             this.textBox2.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
             // 
             // panel2
@@ -937,7 +939,7 @@ namespace FZ4P
             this.Name = "F_Main";
             this.SizeGripStyle = System.Windows.Forms.SizeGripStyle.Show;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "6AxisTester_26062201_SO1C86";
+            this.Text = "6AxisTester_26070601_SO1C86";
             this.WindowState = System.Windows.Forms.FormWindowState.Maximized;
             this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.F_Main_FormClosing);
             this.Load += new System.EventHandler(this.F_Main_Load);

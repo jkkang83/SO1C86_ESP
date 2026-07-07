@@ -524,7 +524,6 @@ namespace FZ4P
             for (int i = 0; i < fwdIndex.Count - 1; i++)
             {
 
-             
                 if (fwdIndex[i].Val1 <= FindStrokeOIS && fwdIndex[i + 1].Val1 >= FindStrokeOIS)
                 {
                     PosCodeOIS = (int)(fwdIndex[i].code + (fwdIndex[i + 1].code - fwdIndex[i].code) * (FindStrokeOIS - fwdIndex[i].Val1) / (fwdIndex[i + 1].Val1 - fwdIndex[i].Val1));
